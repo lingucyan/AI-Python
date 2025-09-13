@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABOT - Advanced AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00d4ff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .background-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: #00d4ff;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Circuit board pattern */
+        .circuit-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: <img src="bg1.jpg" alt="A close-up of a red flower">;
+            background-size: 50px 50px;
+            z-index: 1;
+        }
+
+        /* Main container */
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Robot avatar section */
+        .robot-section {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            border-right: 2px solid #00d4ff;
+            backdrop-filter: blur(10px);
+        }
+
+        .robot-avatar {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00d4ff 20%, #004d5c 60%, #001a1f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(0, 212, 255, 0.8); }
+        }
+
+        .robot-face {
+            width: 120px;
+            height: 120px;
+            background: #0a0a0a;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .robot-eyes {
+            display: flex;
+            gap: 20px;
+        }
+
+        .robot-eye {
+            width: 15px;
+            height: 15px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: blink 3s infinite;
+            box-shadow: 0 0 10px #00d4ff;
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0; }
+        }
+
+        .robot-mouth {
+            position: absolute;
+            bottom: 20px;
+            width: 30px;
+            height: 3px;
+            background: #00d4ff;
+            border-radius: 2px;
+            animation: talk 0.5s ease-in-out;
+        }
+
+        .robot-mouth.talking {
+            animation: talk 0.3s infinite ease-in-out;
+        }
+
+        @keyframes talk {
+            0%, 100% { width: 30px; }
+            50% { width: 10px; }
+        }
+
+        .robot-status {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #00d4ff;
+            text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
+        }
+
+        .ollama-status {
+            margin-top: 10px;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .ollama-status.connected {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .ollama-status.disconnected {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .learning-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .learning-dot {
+            width: 6px;
+            height: 6px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: learn-pulse 1.5s infinite ease-in-out;
+        }
+
+        .learning-dot:nth-child(2) { animation-delay: 0.3s; }
+        .learning-dot:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes learn-pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Chat section */
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            text-align: center;
+        }
+
+        .chat-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.7);
+            margin-bottom: 5px;
+        }
+
+        .chat-subtitle {
+            font-size: 14px;
+            color: rgba(0, 212, 255, 0.7);
+        }
+
+        .model-selector {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .model-select {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 5px;
+            color: #00d4ff;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: messageAppear 0.5s ease-out forwards;
+        }
+
+        @keyframes messageAppear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .bot-message {
+            text-align: left;
+        }
+
+        .message-content {
+            display: inline-block;
+            padding: 15px 20px;
+            border-radius: 20px;
+            max-width: 70%;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #0a0a0a;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message .message-content {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            margin: 20px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-15px); }
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.3);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #00d4ff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .chat-input::placeholder {
+            color: rgba(0, 212, 255, 0.5);
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #0a0a0a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .voice-btn.recording {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            animation: recording-pulse 1s infinite;
+        }
+
+        @keyframes recording-pulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(255, 68, 68, 0.8); }
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #0a0a0a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Controls panel */
+        .controls-panel {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #00d4ff;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+        }
+
+        .stats-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 250px;
+            z-index: 100;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-title {
+            color: #00d4ff;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .stat-label {
+            color: rgba(0, 212, 255, 0.7);
+        }
+
+        .stat-value {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .robot-section {
+                width: 100%;
+                height: 150px;
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 10px;
+            }
+            
+            .robot-avatar {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .robot-face {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .robot-eye {
+                width: 8px;
+                height: 8px;
+            }
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+			background-image:<img src="ag1.jpg" alt="A close-up of a red flower">;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+			
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            color: #00d4ff;
+        }
+
+        .loading-logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.7);
+            animation: glow 2s infinite ease-in-out;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 212, 255, 0.7); }
+            50% { text-shadow: 0 0 30px rgba(0, 212, 255, 1); }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            border-radius: 2px;
+            animation: loading 3s ease-out forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            opacity: 0.8;
+            animation: loadingText 2s infinite ease-in-out;
+        }
+
+        @keyframes loadingText {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">ABOT </div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="loading-text">Advanced AI Assistent...</div>
+    </div>
+
+    <!-- Background Effects -->
+    <div class="background-particles" id="backgroundParticles"></div>
+    <div class="circuit-bg"></div>
+
+    <!-- Stats Panel -->
+    <div class="stats-panel" id="statsPanel">
+        <div class="stats-title">🧠 ABOT & Statistics</div>
+        <div class="stat-item">
+            <span class="stat-label">Conversations:</span>
+            <span class="stat-value" id="statConversations">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Current Model:</span>
+            <span class="stat-value" id="statCurrentModel">-</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Status:</span>
+            <span class="stat-value" id="statOllamaStatus">Checking...</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Response Time:</span>
+            <span class="stat-value" id="statResponseTime">-</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Tokens Generated:</span>
+            <span class="stat-value" id="statTokens">0</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Robot Avatar Section -->
+        <div class="robot-section">
+            <div class="robot-avatar" id="robotAvatar">
+                <div class="robot-face">
+                    <div class="robot-eyes">
+                        <div class="robot-eye" id="leftEye"></div>
+                        <div class="robot-eye" id="rightEye"></div>
+                    </div>
+                    <div class="robot-mouth" id="robotMouth"></div>
+                </div>
+            </div>
+            <div class="robot-status">
+                <div class="status-text" id="statusText">Initializing...</div>
+                <div class="ollama-status disconnected" id="ollamaStatus">
+                    🔴 Disconnected
+                </div>
+                <div class="learning-indicator" id="learningIndicator">
+                    <div class="learning-dot"></div>
+                    <div class="learning-dot"></div>
+                    <div class="learning-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="chat-header">
+                <div class="chat-title">ABOT</div>
+                <div class="chat-subtitle">Advanced AI Assistant</div>
+                <div class="model-selector">
+                    <label for="modelSelect" style="font-size: 12px; color: rgba(0, 212, 255, 0.7);">Model:</label>
+                    <select class="model-select" id="modelSelect">
+                        <option value="">Loading models...</option>
+                    </select>
+                    <button class="control-btn" onclick="refreshModels()">🔄</button>
+                </div>
+                <div class="controls-panel">
+                    <button class="control-btn" onclick="toggleStats()">📊 Stats</button>
+                    <button class="control-btn" onclick="clearChat()">🗑️ Clear</button>
+                    <button class="control-btn" onclick="toggleVoice()">🎤 Voice</button>
+                    <button class="control-btn" onclick="exportChat()">💾 Export</button>
+                    <button class="control-btn" onclick="testOllamaConnection()">🔌 Test Connection</button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message">
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span style="color: #00d4ff; margin-right: 10px;">ABOT is thinking</span>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything..." maxlength="2000">
+                    <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecording()">
+                        🎤
+                    </button>
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let isVoiceEnabled = false;
+        let isRecording = false;
+        let recognition = null;
+        let synthesis = window.speechSynthesis;
+        let conversationCount = 0;
+        let currentSessionId = 'session_' + Date.now();
+        let ollamaUrl = 'http://localhost:11434';
+        let currentModel = '';
+        let availableModels = [];
+        let totalTokens = 0;
+
+        // Ollama connection status
+        let ollamaConnected = false;
+
+        // Initialize ABOT
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                initializeABOT();
+            }, 3000);
+        });
+
+        async function initializeABOT() {
+            createBackgroundParticles();
+            initializeVoiceRecognition();
+            
+            // Test Ollama connection and load models
+            await testOllamaConnection();
+            await loadOllamaModels();
+            
+            // Add enter key support
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Auto-focus input
+            document.getElementById('chatInput').focus();
+
+            // Update initial status
+            if (ollamaConnected) {
+                updateRobotStatus('Ready to assist');
+                addMessage('✅ Hello,How can i help you!', 'bot');
+            } else {
+                updateRobotStatus('Ollama connection failed');
+                addMessage('❌ Could not connect. Please ensure server is running on localhost:11434', 'bot');
+            }
+        }
+
+        function createBackgroundParticles() {
+            const container = document.getElementById('backgroundParticles');
+            const particleCount = 20;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        async function testOllamaConnection() {
+            try {
+                updateRobotStatus('Testing Ollama connection...');
+                const response = await fetch(`${ollamaUrl}/api/tags`);
+                
+                if (response.ok) {
+                    ollamaConnected = true;
+                    document.getElementById('ollamaStatus').className = 'ollama-status connected';
+                    document.getElementById('ollamaStatus').textContent = '🟢 Connected';
+                    updateStats();
+                } else {
+                    throw new Error('Ollama not responding');
+                }
+            } catch (error) {
+                console.error('Ollama connection failed:', error);
+                ollamaConnected = false;
+                document.getElementById('ollamaStatus').className = 'ollama-status disconnected';
+                document.getElementById('ollamaStatus').textContent = '🔴 Disconnected';
+                updateStats();
+            }
+        }
+
+        async function loadOllamaModels() {
+            if (!ollamaConnected) return;
+
+            try {
+                updateRobotStatus('Loading available models...');
+                const response = await fetch(`${ollamaUrl}/api/tags`);
+                const data = await response.json();
+                
+                availableModels = data.models || [];
+                const modelSelect = document.getElementById('modelSelect');
+                modelSelect.innerHTML = '';
+
+                if (availableModels.length === 0) {
+                    modelSelect.innerHTML = '<option value="">No models found</option>';
+                    addMessage('⚠️ No models found in Ollama. Please pull a model first using: ollama pull llama2', 'bot');
+                } else {
+                    availableModels.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.name;
+                        option.textContent = model.name;
+                        modelSelect.appendChild(option);
+                    });
+                    
+                    // Select first model by default
+                    currentModel = availableModels[0].name;
+                    modelSelect.value = currentModel;
+                    updateStats();
+                    
+                    
+                }
+            } catch (error) {
+                console.error('Failed to load models:', error);
+                document.getElementById('modelSelect').innerHTML = '<option value="">Error loading models</option>';
+            }
+        }
+
+        async function refreshModels() {
+            await testOllamaConnection();
+            await loadOllamaModels();
+            addMessage('🔄 Models refreshed!', 'bot');
+        }
+
+        // Model selection change
+        document.addEventListener('change', function(e) {
+            if (e.target.id === 'modelSelect') {
+                currentModel = e.target.value;
+                updateStats();
+                addMessage(`🔄 Switched to model: ${currentModel}`, 'bot');
+            }
+        });
+
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    isRecording = true;
+                    document.getElementById('voiceBtn').classList.add('recording');
+                    updateRobotStatus('Listening...');
+                    animateRobotListening(true);
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('chatInput').value = transcript;
+                    updateRobotStatus('Speech captured');
+                };
+
+                recognition.onend = function() {
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                    animateRobotListening(false);
+                    updateRobotStatus('Ready to assist');
+                    
+                    // Auto-send if there's text
+                    const input = document.getElementById('chatInput');
+                    if (input.value.trim()) {
+                        setTimeout(() => sendMessage(), 500);
+                    }
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                    animateRobotListening(false);
+                    updateRobotStatus('Speech error - try again');
+                };
+
+                isVoiceEnabled = true;
+            } else {
+                console.log('Speech recognition not supported');
+                isVoiceEnabled = false;
+            }
+        }
+
+        function toggleVoiceRecording() {
+            if (!isVoiceEnabled) {
+                alert('Voice recognition is not supported in your browser');
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function speakResponse(text) {
+            if (synthesis) {
+                // Cancel any ongoing speech
+                synthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                utterance.volume = 0.8;
+                
+                // Try to use a more robotic voice
+                const voices = synthesis.getVoices();
+                const preferredVoices = voices.filter(voice => 
+                    voice.name.includes('Google') || 
+                    voice.name.includes('Microsoft') ||
+                    voice.lang.includes('en')
+                );
+                
+                if (preferredVoices.length > 0) {
+                    utterance.voice = preferredVoices[0];
+                }
+
+                utterance.onstart = function() {
+                    animateRobotTalking(true);
+                    updateRobotStatus('Speaking...');
+                };
+
+                utterance.onend = function() {
+                    animateRobotTalking(false);
+                    updateRobotStatus('Ready to assist');
+                };
+
+                synthesis.speak(utterance);
+            }
+        }
+
+        function animateRobotListening(isListening) {
+            const avatar = document.getElementById('robotAvatar');
+            const eyes = document.querySelectorAll('.robot-eye');
+            
+            if (isListening) {
+                avatar.style.animation = 'pulse 0.5s infinite ease-in-out';
+                eyes.forEach(eye => {
+                    eye.style.background = '#00ff88';
+                    eye.style.boxShadow = '0 0 15px #00ff88';
+                });
+            } else {
+                avatar.style.animation = 'pulse 2s infinite ease-in-out';
+                eyes.forEach(eye => {
+                    eye.style.background = '#00d4ff';
+                    eye.style.boxShadow = '0 0 10px #00d4ff';
+                });
+            }
+        }
+
+        function animateRobotTalking(isTalking) {
+            const mouth = document.getElementById('robotMouth');
+            const eyes = document.querySelectorAll('.robot-eye');
+            
+            if (isTalking) {
+                mouth.classList.add('talking');
+                eyes.forEach(eye => {
+                    eye.style.background = '#ffaa00';
+                    eye.style.boxShadow = '0 0 15px #ffaa00';
+                });
+            } else {
+                mouth.classList.remove('talking');
+                eyes.forEach(eye => {
+                    eye.style.background = '#00d4ff';
+                    eye.style.boxShadow = '0 0 10px #00d4ff';
+                });
+            }
+        }
+
+        function updateRobotStatus(status) {
+            document.getElementById('statusText').textContent = status;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            if (!ollamaConnected) {
+                addMessage('❌ Bot is not connected. Please check your Ollama installation.', 'bot');
+                return;
+            }
+
+            if (!currentModel) {
+                addMessage('❌ No model selected. Please select a model first.', 'bot');
+                return;
+            }
+
+            // Disable send button
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator(true);
+            updateRobotStatus('Processing with Bot...');
+            animateRobotTalking(true);
+            
+            try {
+                const startTime = Date.now();
+                const response = await queryOllama(message);
+                const endTime = Date.now();
+                const responseTime = ((endTime - startTime) / 1000).toFixed(2);
+                
+                showTypingIndicator(false);
+                animateRobotTalking(false);
+                addMessage(response, 'bot');
+                updateRobotStatus('Ready to assist');
+                
+                // Update statistics
+                conversationCount++;
+                updateStats(responseTime);
+                
+                // Speak response if voice is enabled
+                const voiceBtn = document.querySelector('.control-btn');
+                if (isVoiceEnabled && voiceBtn && voiceBtn.textContent.includes('🎤')) {
+                    speakResponse(response);
+                }
+                
+            } catch (error) {
+                console.error('Error querying Ollama:', error);
+                showTypingIndicator(false);
+                animateRobotTalking(false);
+                addMessage(`❌ Error communicating with Bot: ${error.message}`, 'bot');
+                updateRobotStatus('Error occurred');
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        async function queryOllama(prompt) {
+            if (!ollamaConnected || !currentModel) {
+                throw new Error('Ollama not connected or no model selected');
+            }
+
+            try {
+                const response = await fetch(`${ollamaUrl}/api/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: currentModel,
+                        prompt: prompt,
+                        stream: false,
+                        options: {
+                            temperature: 0.7,
+                            top_p: 0.9,
+                            top_k: 40,
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Update token count (approximate)
+                totalTokens += (data.eval_count || 0);
+                
+                return data.response || 'No response generated';
+                
+            } catch (error) {
+                console.error('Ollama query error:', error);
+                throw error;
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Handle markdown-like formatting for bot messages
+            if (sender === 'bot') {
+                contentDiv.innerHTML = formatBotMessage(text);
+            } else {
+                contentDiv.textContent = text;
+            }
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = new Date().toLocaleTimeString();
+            
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function formatBotMessage(text) {
+            // Simple markdown-like formatting
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code style="background: rgba(0,212,255,0.1); padding: 2px 4px; border-radius: 3px;">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function showTypingIndicator(show) {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = show ? 'flex' : 'none';
+            
+            if (show) {
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        function updateStats(responseTime = null) {
+            // Update stats in the panel
+            if (responseTime) {
+                document.getElementById('statResponseTime').textContent = responseTime + 's';
+            }
+            
+            document.getElementById('statConversations').textContent = conversationCount;
+            document.getElementById('statCurrentModel').textContent = currentModel || 'None';
+            document.getElementById('statOllamaStatus').textContent = ollamaConnected ? 'Connected' : 'Disconnected';
+            document.getElementById('statTokens').textContent = totalTokens.toLocaleString();
+        }
+
+        // Control functions
+        function toggleStats() {
+            const panel = document.getElementById('statsPanel');
+            const isVisible = panel.style.display === 'block';
+            panel.style.display = isVisible ? 'none' : 'block';
+            
+            if (!isVisible) {
+                updateStats();
+            }
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the chat history?')) {
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.innerHTML = `
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            Chat cleared! I'm ready for a fresh conversation with ${currentModel || 'your selected model'}.
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                `;
+                conversationCount = 0;
+                currentSessionId = 'session_' + Date.now();
+                updateRobotStatus('Chat cleared - ready!');
+                updateStats();
+            }
+        }
+
+        function toggleVoice() {
+            const btn = event.target;
+            if (btn.textContent.includes('🎤')) {
+                btn.textContent = '🔇 Voice';
+                btn.title = 'Voice disabled';
+                updateRobotStatus('Voice disabled');
+            } else {
+                btn.textContent = '🎤 Voice';
+                btn.title = 'Voice enabled';
+                updateRobotStatus('Voice enabled');
+            }
+        }
+
+        function exportChat() {
+            const messages = document.querySelectorAll('.message');
+            let chatLog = `ABOT Chat Export - ${new Date().toLocaleString()}\n`;
+            chatLog += `Powered by Ollama Model: ${currentModel}\n`;
+            chatLog += '='.repeat(50) + '\n\n';
+            
+            messages.forEach(message => {
+                const sender = message.classList.contains('user-message') ? 'User' : 'ABOT';
+                const content = message.querySelector('.message-content').textContent;
+                const time = message.querySelector('.message-time').textContent;
+                chatLog += `[${time}] ${sender}: ${content}\n\n`;
+            });
+            
+            chatLog += '\n' + '='.repeat(50) + '\n';
+            chatLog += `Total interactions: ${conversationCount}\n`;
+            chatLog += `Session ID: ${currentSessionId}\n`;
+            chatLog += `Ollama Model: ${currentModel}\n`;
+            chatLog += `Total Tokens: ${totalTokens}\n`;
+            chatLog += `Ollama Status: ${ollamaConnected ? 'Connected' : 'Disconnected'}\n`;
+            
+            const blob = new Blob([chatLog], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `abot_ollama_chat_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            updateRobotStatus('Chat exported!');
+        }
+
+        // Connection testing
+        async function testOllamaConnection() {
+            updateRobotStatus('Testing connection...');
+            
+            try {
+                const response = await fetch(`${ollamaUrl}/api/tags`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    ollamaConnected = true;
+                    document.getElementById('ollamaStatus').className = 'ollama-status connected';
+                    document.getElementById('ollamaStatus').textContent = '🟢 Connected';
+                    
+                    await loadOllamaModels();
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                ollamaConnected = false;
+                document.getElementById('ollamaStatus').className = 'ollama-status disconnected';
+                document.getElementById('ollamaStatus').textContent = '🔴 Disconnected';
+                addMessage(`❌ connection failed: ${error.message}. Please ensure Ollama is running on localhost:11434`, 'bot');
+            }
+            
+            updateStats();
+            updateRobotStatus(ollamaConnected ? 'Ready to assist' : 'Connection failed');
+        }
+
+        // Periodic connection check
+        setInterval(async () => {
+            if (!ollamaConnected) {
+                await testOllamaConnection();
+            }
+        }, 30000); // Check every 30 seconds
+
+        // Advanced features
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Shift+O for Ollama debug info
+            if (e.ctrlKey && e.shiftKey && e.key === 'O') {
+                showOllamaDebugInfo();
+            }
+        });
+
+        async function showOllamaDebugInfo() {
+            try {
+                updateRobotStatus('Fetching Ollama debug info...');
+                
+                const [tagsResponse, versionResponse] = await Promise.all([
+                    fetch(`${ollamaUrl}/api/tags`),
+                    fetch(`${ollamaUrl}/api/version`).catch(() => null)
+                ]);
+
+                let debugInfo = ['🔧 Ollama Debug Information:'];
+                debugInfo.push(`• Connection: ${ollamaConnected ? 'Connected' : 'Failed'}`);
+                debugInfo.push(`• URL: ${ollamaUrl}`);
+                
+                if (tagsResponse.ok) {
+                    const tags = await tagsResponse.json();
+                    debugInfo.push(`• Available Models: ${tags.models?.length || 0}`);
+                    tags.models?.forEach(model => {
+                        debugInfo.push(`  - ${model.name} (${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB)`);
+                    });
+                }
+                
+                if (versionResponse && versionResponse.ok) {
+                    const version = await versionResponse.json();
+                    debugInfo.push(`• Ollama Version: ${version.version || 'Unknown'}`);
+                }
+                
+                debugInfo.push(`• Current Model: ${currentModel || 'None selected'}`);
+                debugInfo.push(`• Total Conversations: ${conversationCount}`);
+                debugInfo.push(`• Total Tokens: ${totalTokens}`);
+                
+                debugInfo.forEach((info, index) => {
+                    setTimeout(() => {
+                        addMessage(info, 'bot');
+                    }, index * 300);
+                });
+                
+            } catch (error) {
+                addMessage(`❌ Debug info error: ${error.message}`, 'bot');
+            }
+            
+            updateRobotStatus('Debug info displayed');
+        }
+
+        // Model management
+        async function pullModel() {
+            const modelName = prompt('Enter model name to pull (e.g., llama2, codellama, mistral):');
+            if (!modelName) return;
+            
+            addMessage(`🔄 Pulling model: ${modelName}. This may take several minutes...`, 'bot');
+            updateRobotStatus('Pulling model...');
+            
+            try {
+                const response = await fetch(`${ollamaUrl}/api/pull`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: modelName
+                    })
+                });
+
+                if (response.ok) {
+                    addMessage(`✅ Model ${modelName} pulled successfully!`, 'bot');
+                    await loadOllamaModels();
+                } else {
+                    throw new Error(`Failed to pull model: ${response.status}`);
+                }
+            } catch (error) {
+                addMessage(`❌ Failed to pull model: ${error.message}`, 'bot');
+            }
+            
+            updateRobotStatus('Ready to assist');
+        }
+
+        // Enhanced error handling for network issues
+        window.addEventListener('online', function() {
+            addMessage('🌐 Network connection restored', 'bot');
+        });
+
+        window.addEventListener('offline', function() {
+            addMessage('🚫 Network connection lost. Ollama features may not work.', 'bot');
+        });
+
+        // Initialize tooltips and help
+        function showHelp() {
+            const helpMessages = [
+                '🆘 ABOT Help Guide:',
+                '• Make sure Ollama is running: ollama serve',
+                '• Install models: ollama pull llama2',
+                '• Select a model from the dropdown',
+                '• Use voice input with the microphone button',
+                '• View statistics with the Stats button',
+                '• Test connection anytime with Test Connection',
+                '• Press Ctrl+Shift+O for debug information',
+                '• Export chat history with the Export button'
+            ];
+            
+            helpMessages.forEach((msg, index) => {
+                setTimeout(() => {
+                    addMessage(msg, 'bot');
+                }, index * 500);
+            });
+        }
+
+        // Add help command recognition
+        document.getElementById('chatInput').addEventListener('input', function(e) {
+            const value = e.target.value.toLowerCase();
+            if (value === '/help' || value === 'help') {
+                setTimeout(() => {
+                    e.target.value = '';
+                    showHelp();
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
